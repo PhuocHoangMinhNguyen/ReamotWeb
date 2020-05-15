@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { storage } from "./firebase/firebase";
+import firebase from "./firebase/firebase";
+require ("firebase/storage")
+require ("firebase/firestore")
+
+const storage = firebase.storage();
 
 function App() {
   const allInputs = { imgUrl: "" };
@@ -16,7 +20,7 @@ function App() {
     e.preventDefault();
     console.log("start of upload");
     if (imageAsFile === "") {
-      console.error("not an image, the image file is a " + typeof(imageAsFile));
+      console.error("not an image, the image file is a " + typeof imageAsFile);
     }
     const uploadTask = storage
       .ref("/images/" + imageAsFile.name)
@@ -35,10 +39,11 @@ function App() {
           .child(imageAsFile.name)
           .getDownloadURL()
           .then((fireBaseUrl) => {
-            setImageAsUrl((prevObject) => ({
-              ...prevObject,
-              imgUrl: fireBaseUrl,
-            }));
+            firebase
+              .firestore()
+              .collection("medicine")
+              .add({ imageAsUrl: fireBaseUrl })
+              .then(() => setImageAsUrl(""));
           });
       }
     );
@@ -50,7 +55,6 @@ function App() {
         <input type="file" onChange={handleImageAsFile} />
         <button onClick={handleFireBaseUpload}>upload to firebase</button>
       </form>
-      <img src={imageAsUrl.imgUrl} alt="" />
     </div>
   );
 }
