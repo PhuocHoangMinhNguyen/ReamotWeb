@@ -11,6 +11,7 @@ function App() {
   const [imageAsUrl, setImageAsUrl] = useState(allInputs);
   const [medicineName, setMedicineName] = useState("")
   const [description, setDescription] = useState("")
+  const [patientEmail, setPatientEmail] = useState("")
 
   console.log(imageAsFile);
   const handleImageAsFile = (e) => {
@@ -24,6 +25,10 @@ function App() {
 
   const updateDescription = (e) => {
     setDescription(e.target.value)
+  }
+
+  const updatePatientName = (e) => {
+    setPatientEmail(e.target.value)
   }
 
   const handleFireBaseUpload = (e) => {
@@ -55,7 +60,8 @@ function App() {
               .add({
                 name: medicineName,
                 description: description,
-                image: fireBaseUrl
+                image: fireBaseUrl,
+                patientEmail: patientEmail
               }).then(() => setImageAsUrl(""));
           });
       }
@@ -67,6 +73,7 @@ function App() {
       <form>
         <input type="text" name="medicine" placeholder="Medicine name" onChange={updateName} value={medicineName} />
         <input type="text" name="description" placeholder="Description" onChange={updateDescription} value={description}/>
+        <input type="email" name="patientEmail" placeholder="Patient Email" onChange={updatePatientName} value={patientEmail}/>
         <input type="file" onChange={handleImageAsFile} />
         <button onClick={handleFireBaseUpload}>upload to firebase</button>
       </form>
