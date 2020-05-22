@@ -11,7 +11,6 @@ function App() {
   // Medicine
   const [medicineName, setMedicineName] = useState("")
   const [description, setDescription] = useState("")
-  const [patientEmail, setPatientEmail] = useState("")
   const [imageMedicineAsFile, setImageMedicineAsFile] = useState("");
   const [imageMedicineAsUrl, setImageMedicineAsUrl] = useState(allInputs);
 
@@ -26,10 +25,6 @@ function App() {
 
   const updateDescription = (e) => {
     setDescription(e.target.value)
-  }
-
-  const updatePatientEmail = (e) => {
-    setPatientEmail(e.target.value)
   }
 
   const handleFireBaseUploadMedicine = (e) => {
@@ -61,12 +56,52 @@ function App() {
               .add({
                 name: medicineName,
                 description: description,
-                image: fireBaseUrl,
-                patientEmail: patientEmail
+                image: fireBaseUrl
               }).then(() => setImageMedicineAsUrl(""));
           });
       }
     );
+  };
+
+  // Prescription
+  const [prescriptionMedicineName, setPrescriptionMedicineName] = useState("")
+  const [prescriptionPatientEmail, setPrescriptionPatientEmail] = useState("")
+  const [times, setTimes] = useState(0)
+  const [per, setPer] = useState("")
+  const [note, setNote] = useState("")
+
+  const updatePrescriptionName = (e) => {
+    setPrescriptionMedicineName(e.target.value)
+  }
+
+  const updateTimes = (e) => {
+    setTimes(e.target.value)
+  }
+
+  const updatePers = (e) => {
+    setPer(e.target.value)
+  }
+
+  const updateNote = (e) => {
+    setNote(e.target.value)
+  }
+
+  const updatePrescriptionPatientEmail = (e) => {
+    setPrescriptionPatientEmail(e.target.value)
+  }
+
+  const handleFireBaseUploadPrescription = (e) => {
+    e.preventDefault();
+    firebase
+      .firestore()
+      .collection("prescription")
+      .add({
+        name: prescriptionMedicineName,
+        times: times,
+        per: per,
+        note: note,
+        patientEmail: prescriptionPatientEmail
+      });
   };
 
   // Doctor
@@ -179,26 +214,45 @@ function App() {
     );
   };
 
+  const styles = {
+    button: {
+      width: 150
+    },
+    text: {
+      width: 130
+    },
+    file: {
+      width: 200
+    }
+  };
+
   return (
     <div className="App">
       <form>
-        <input type="text" name="medicine" placeholder="Medicine name" onChange={updateName} value={medicineName} />
-        <input type="text" name="description" placeholder="Description" onChange={updateDescription} value={description}/>
-        <input type="email" name="patientEmail" placeholder="Patient Email" onChange={updatePatientEmail} value={patientEmail}/>
-        <input type="file" onChange={handleMedicineImageAsFile} />
-        <button onClick={handleFireBaseUploadMedicine}>Upload Medicine</button>
+        <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updateName} value={medicineName} />
+        <input style={styles.text} type="text" name="description" placeholder="Description" onChange={updateDescription} value={description} />
+        <input style={styles.file} type="file" onChange={handleMedicineImageAsFile} />
+        <button style={styles.button} onClick={handleFireBaseUploadMedicine}>Upload Medicine</button>
       </form>
       <form>
-        <input type="text" name="doctorFullName" placeholder="Doctor Fullname" onChange={updateDoctorName} value={doctorName} />
-        <input type="email" name="doctorEmail" placeholder="Doctor Email" onChange={updateDoctorEmail} value={doctorEmail}/>
-        <input type="file" onChange={handleDoctorImageAsFile} />
-        <button onClick={handleFireBaseUploadDoctor}>Upload Doctor</button>
+        <input style={styles.text} type="text" name="doctorFullName" placeholder="Doctor Fullname" onChange={updateDoctorName} value={doctorName} />
+        <input style={styles.text} type="email" name="doctorEmail" placeholder="Doctor Email" onChange={updateDoctorEmail} value={doctorEmail} />
+        <input style={styles.file} type="file" onChange={handleDoctorImageAsFile} />
+        <button style={styles.button} onClick={handleFireBaseUploadDoctor}>Upload Doctor</button>
       </form>
       <form>
-        <input type="text" name="phamarcistFullName" placeholder="Phamarcist Fullname" onChange={updatePhamarcistName} value={phamarcistName} />
-        <input type="email" name="phamarcistEmail" placeholder="Phamarcist Email" onChange={updatePhamarcistEmail} value={phamarcistEmail}/>
-        <input type="file" onChange={handlePhamarcistImageAsFile} />
-        <button onClick={handleFireBaseUploadPhamarcist}>Upload Phamarcist</button>
+        <input style={styles.text} type="text" name="phamarcistFullName" placeholder="Phamarcist Fullname" onChange={updatePhamarcistName} value={phamarcistName} />
+        <input style={styles.text} type="email" name="phamarcistEmail" placeholder="Phamarcist Email" onChange={updatePhamarcistEmail} value={phamarcistEmail} />
+        <input style={styles.file} type="file" onChange={handlePhamarcistImageAsFile} />
+        <button style={styles.button} onClick={handleFireBaseUploadPhamarcist}>Upload Phamarcist</button>
+      </form>
+      <form>
+        <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updatePrescriptionName} value={prescriptionMedicineName} />
+        <input style={styles.text} type="number" name="times" placeholder="Times" onChange={updateTimes} value={times} />
+        <input style={styles.text} type="text" name="per" placeholder="Per" onChange={updatePers} value={per} />
+        <input style={styles.text} type="text" name="note" placeholder="Note" onChange={updateNote} value={note} />
+        <input style={styles.text} type="email" name="patientEmail" placeholder="Patient Email" onChange={updatePrescriptionPatientEmail} value={prescriptionPatientEmail} />
+        <button style={styles.button} onClick={handleFireBaseUploadPrescription}>Upload Prescription</button>
       </form>
     </div>
   );
