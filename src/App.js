@@ -248,8 +248,8 @@ function App() {
       </form>
       <form>
         <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updatePrescriptionName} value={prescriptionMedicineName} />
+        <input style={styles.text} type="number" name="number" placeholder="Number" onChange={updateNumber} value={number} />
         <input style={styles.text} type="number" name="times" placeholder="Times" onChange={updateTimes} value={times} />
-        <input style={styles.text} type="number" name="per" placeholder="Number" onChange={updateNumber} value={number} />
         <input style={styles.text} type="text" name="note" placeholder="Note" onChange={updateNote} value={note} />
         <input style={styles.text} type="email" name="patientEmail" placeholder="Patient Email" onChange={updatePrescriptionPatientEmail} value={prescriptionPatientEmail} />
         <button style={styles.button} onClick={handleFireBaseUploadPrescription}>Upload Prescription</button>
