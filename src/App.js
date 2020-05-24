@@ -67,8 +67,8 @@ function App() {
   const [prescriptionMedicineName, setPrescriptionMedicineName] = useState("")
   const [prescriptionPatientEmail, setPrescriptionPatientEmail] = useState("")
   const [times, setTimes] = useState(0)
-  const [per, setPer] = useState("")
   const [number, setNumber] = useState(0)
+  const [note, setNote] = useState("")
 
   const updatePrescriptionName = (e) => {
     setPrescriptionMedicineName(e.target.value)
@@ -78,12 +78,12 @@ function App() {
     setTimes(e.target.value)
   }
 
-  const updatePers = (e) => {
-    setPer(e.target.value)
-  }
-
   const updateNumber = (e) => {
     setNumber(e.target.value)
+  }
+
+  const updateNote = (e) => {
+    setNote(e.target.value)
   }
 
   const updatePrescriptionPatientEmail = (e) => {
@@ -98,8 +98,8 @@ function App() {
       .add({
         name: prescriptionMedicineName,
         times: times,
-        per: per,
         number: number,
+        note: note,
         patientEmail: prescriptionPatientEmail
       });
   };
@@ -249,8 +249,8 @@ function App() {
       <form>
         <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updatePrescriptionName} value={prescriptionMedicineName} />
         <input style={styles.text} type="number" name="times" placeholder="Times" onChange={updateTimes} value={times} />
-        <input style={styles.text} type="number" name="number" placeholder="Number" onChange={updateNumber} value={number} />
-        <input style={styles.text} type="text" name="per" placeholder="Per" onChange={updatePers} value={per} />
+        <input style={styles.text} type="number" name="per" placeholder="Number" onChange={updateNumber} value={number} />
+        <input style={styles.text} type="text" name="note" placeholder="Note" onChange={updateNote} value={note} />
         <input style={styles.text} type="email" name="patientEmail" placeholder="Patient Email" onChange={updatePrescriptionPatientEmail} value={prescriptionPatientEmail} />
         <button style={styles.button} onClick={handleFireBaseUploadPrescription}>Upload Prescription</button>
       </form>
