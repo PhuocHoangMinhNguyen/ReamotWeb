@@ -159,34 +159,34 @@ function App() {
     );
   };
 
-  // Phamarcist
-  const [phamarcistName, setPhamarcistName] = useState('')
-  const [phamarcistEmail, setPhamarcistEmail] = useState('')
-  const [imagePhamarcistAsFile, setImagePhamarcistAsFile] = useState("");
-  const [imagePhamarcistAsUrl, setImagePhamarcistAsUrl] = useState(allInputs);
+  // pharmacist
+  const [pharmacistName, setPharmacistName] = useState('')
+  const [pharmacistEmail, setPharmacistEmail] = useState('')
+  const [imagePharmacistAsFile, setImagePharmacistAsFile] = useState("");
+  const [imagePharmacistAsUrl, setImagePharmacistAsUrl] = useState(allInputs);
 
-  const handlePhamarcistImageAsFile = (e) => {
+  const handlePharmacistImageAsFile = (e) => {
     const image = e.target.files[0];
-    setImagePhamarcistAsFile((imageFile) => image);
+    setImagePharmacistAsFile((imageFile) => image);
   };
 
-  const updatePhamarcistName = (e) => {
-    setPhamarcistName(e.target.value)
+  const updatePharmacistName = (e) => {
+    setPharmacistName(e.target.value)
   }
 
-  const updatePhamarcistEmail = (e) => {
-    setPhamarcistEmail(e.target.value)
+  const updatePharmacistEmail = (e) => {
+    setPharmacistEmail(e.target.value)
   }
 
-  const handleFireBaseUploadPhamarcist = (e) => {
+  const handleFireBaseUploadpharmacist = (e) => {
     e.preventDefault();
     console.log("start of upload");
-    if (imagePhamarcistAsFile === "") {
-      console.error("not an image, the image file is a " + typeof imagePhamarcistAsFile);
+    if (imagePharmacistAsFile === "") {
+      console.error("not an image, the image file is a " + typeof imagePharmacistAsFile);
     }
     const uploadTask = storage
-      .ref("/phamarcists/" + imagePhamarcistAsFile.name)
-      .put(imagePhamarcistAsFile);
+      .ref("/pharmacists/" + imagePharmacistAsFile.name)
+      .put(imagePharmacistAsFile);
     uploadTask.on(
       "state_changed",
       (snapShot) => {
@@ -197,18 +197,18 @@ function App() {
       },
       () => {
         storage
-          .ref("phamarcists")
-          .child(imagePhamarcistAsFile.name)
+          .ref("pharmacists")
+          .child(imagePharmacistAsFile.name)
           .getDownloadURL()
           .then((fireBaseUrl) => {
             firebase
               .firestore()
-              .collection("phamarcist")
+              .collection("pharmacist")
               .add({
-                name: phamarcistName,
-                phamarcistEmail: phamarcistEmail,
+                name: pharmacistName,
+                pharmacistEmail: pharmacistEmail,
                 avatar: fireBaseUrl
-              }).then(() => setImagePhamarcistAsUrl(""));
+              }).then(() => setImagePharmacistAsUrl(""));
           });
       }
     );
@@ -241,10 +241,10 @@ function App() {
         <button style={styles.button} onClick={handleFireBaseUploadDoctor}>Upload Doctor</button>
       </form>
       <form>
-        <input style={styles.text} type="text" name="phamarcistFullName" placeholder="Phamarcist Fullname" onChange={updatePhamarcistName} value={phamarcistName} />
-        <input style={styles.text} type="email" name="phamarcistEmail" placeholder="Phamarcist Email" onChange={updatePhamarcistEmail} value={phamarcistEmail} />
-        <input style={styles.file} type="file" onChange={handlePhamarcistImageAsFile} />
-        <button style={styles.button} onClick={handleFireBaseUploadPhamarcist}>Upload Phamarcist</button>
+        <input style={styles.text} type="text" name="pharmacistFullName" placeholder="Pharmacist Fullname" onChange={updatePharmacistName} value={pharmacistName} />
+        <input style={styles.text} type="email" name="pharmacistEmail" placeholder="Pharmacist Email" onChange={updatePharmacistEmail} value={pharmacistEmail} />
+        <input style={styles.file} type="file" onChange={handlePharmacistImageAsFile} />
+        <button style={styles.button} onClick={handleFireBaseUploadpharmacist}>Upload pharmacist</button>
       </form>
       <form>
         <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updatePrescriptionName} value={prescriptionMedicineName} />
