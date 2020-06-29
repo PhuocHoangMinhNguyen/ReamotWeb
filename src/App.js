@@ -179,6 +179,9 @@ function App() {
   }
 
   const handleFireBaseUploadpharmacist = (e) => {
+    // Need to add some functions:
+    // If the medicine name and the patient name already appear in Prescription Collection,
+    // the new value will override the old one. This hasnt been implemented.
     e.preventDefault();
     console.log("start of upload");
     if (imagePharmacistAsFile === "") {
