@@ -91,9 +91,6 @@ function App() {
   }
 
   const handleFireBaseUploadPrescription = (e) => {
-    // Need to add some functions:
-    // If the medicine name and the patient name already appear in Prescription Collection,
-    // the new value will override the old one. This hasnt been implemented.
     e.preventDefault();
     let found = null
     firebase.firestore().collection("prescription")
@@ -106,7 +103,11 @@ function App() {
           }
         })
         if (found !== null) {
-          console.log(found)
+          firebase.firestore().collection("prescription").doc(e).update({
+            times: times,
+            number: number,
+            note: note,
+          });
         } else {
           firebase.firestore().collection("prescription").add({
             name: prescriptionMedicineName,
