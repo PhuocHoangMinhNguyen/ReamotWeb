@@ -91,17 +91,32 @@ function App() {
   }
 
   const handleFireBaseUploadPrescription = (e) => {
+    // Need to add some functions:
+    // If the medicine name and the patient name already appear in Prescription Collection,
+    // the new value will override the old one. This hasnt been implemented.
     e.preventDefault();
-    firebase
-      .firestore()
-      .collection("prescription")
-      .add({
-        name: prescriptionMedicineName,
-        times: times,
-        number: number,
-        note: note,
-        patientEmail: prescriptionPatientEmail
-      });
+    let found = null
+    firebase.firestore().collection("prescription")
+      .onSnapshot((querySnapshot) => {
+        querySnapshot.forEach((documentSnapshot) => {
+          if (documentSnapshot.data().name === prescriptionMedicineName
+            && documentSnapshot.data().patientEmail === prescriptionPatientEmail) {
+            found = documentSnapshot.id
+            console.log(found)
+          }
+        })
+        if (found !== null) {
+          console.log(found)
+        } else {
+          firebase.firestore().collection("prescription").add({
+            name: prescriptionMedicineName,
+            times: times,
+            number: number,
+            note: note,
+            patientEmail: prescriptionPatientEmail
+          });
+        }
+      })
   };
 
   // Doctor
@@ -179,9 +194,6 @@ function App() {
   }
 
   const handleFireBaseUploadpharmacist = (e) => {
-    // Need to add some functions:
-    // If the medicine name and the patient name already appear in Prescription Collection,
-    // the new value will override the old one. This hasnt been implemented.
     e.preventDefault();
     console.log("start of upload");
     if (imagePharmacistAsFile === "") {
