@@ -11,6 +11,7 @@ function App() {
   // Medicine
   const [medicineName, setMedicineName] = useState("")
   const [description, setDescription] = useState("")
+  const [barcode, setBarcode] = useState("")
   const [imageMedicineAsFile, setImageMedicineAsFile] = useState("");
   const [imageMedicineAsUrl, setImageMedicineAsUrl] = useState(allInputs);
 
@@ -25,6 +26,10 @@ function App() {
 
   const updateDescription = (e) => {
     setDescription(e.target.value)
+  }
+
+  const updateBarcode = (e) => {
+    setBarcode(e.target.value)
   }
 
   const handleFireBaseUploadMedicine = (e) => {
@@ -56,7 +61,8 @@ function App() {
               .add({
                 name: medicineName,
                 description: description,
-                image: fireBaseUrl
+                image: fireBaseUrl,
+                barcode: barcode
               }).then(() => setImageMedicineAsUrl(""));
           });
       }
@@ -103,7 +109,7 @@ function App() {
           }
         })
         if (found !== null) {
-          firebase.firestore().collection("prescription").doc(e).update({
+          firebase.firestore().collection("prescription").doc(found).update({
             times: times,
             number: number,
             note: note,
@@ -248,6 +254,7 @@ function App() {
         <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updateName} value={medicineName} />
         <input style={styles.text} type="text" name="description" placeholder="Description" onChange={updateDescription} value={description} />
         <input style={styles.file} type="file" onChange={handleMedicineImageAsFile} />
+        <input style={styles.text} type="text" name="barcode" placeholder="Barcode Value" onChange={updateBarcode} value={barcode} />
         <button style={styles.button} onClick={handleFireBaseUploadMedicine}>Upload Medicine</button>
       </form>
       <form>
