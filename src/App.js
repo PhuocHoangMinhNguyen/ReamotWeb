@@ -75,6 +75,7 @@ function App() {
   const [times, setTimes] = useState(0)
   const [number, setNumber] = useState(0)
   const [note, setNote] = useState("")
+  const [type, setType] = useState("")
 
   const updatePrescriptionName = (e) => {
     setPrescriptionMedicineName(e.target.value)
@@ -96,6 +97,10 @@ function App() {
     setPrescriptionPatientEmail(e.target.value)
   }
 
+  const updateType = (e) => {
+    setType(e.target.value)
+  }
+
   const handleFireBaseUploadPrescription = (e) => {
     e.preventDefault();
     let found = null
@@ -113,6 +118,7 @@ function App() {
             times: times,
             number: number,
             note: note,
+            type: type
           });
         } else {
           firebase.firestore().collection("prescription").add({
@@ -120,6 +126,7 @@ function App() {
             times: times,
             number: number,
             note: note,
+            type: type,
             patientEmail: prescriptionPatientEmail
           });
         }
@@ -271,6 +278,7 @@ function App() {
       </form>
       <form>
         <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updatePrescriptionName} value={prescriptionMedicineName} />
+        <input style={styles.text} type="text" name="type" placeholder="Type" onChange={updateType} value={type} />
         <input style={styles.text} type="number" name="number" placeholder="Number" onChange={updateNumber} value={number} />
         <input style={styles.text} type="number" name="times" placeholder="Times" onChange={updateTimes} value={times} />
         <input style={styles.text} type="text" name="note" placeholder="Note" onChange={updateNote} value={note} />
