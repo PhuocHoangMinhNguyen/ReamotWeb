@@ -133,116 +133,6 @@ function App() {
             })
     };
 
-    // Doctor
-    const [doctorName, setDoctorName] = useState('')
-    const [doctorEmail, setDoctorEmail] = useState('')
-    const [imageDoctorAsFile, setImageDoctorAsFile] = useState("");
-    const [imageDoctorAsUrl, setImageDoctorAsUrl] = useState(allInputs);
-
-    const handleDoctorImageAsFile = (e) => {
-        const image = e.target.files[0];
-        setImageDoctorAsFile((imageFile) => image);
-    };
-
-    const updateDoctorName = (e) => {
-        setDoctorName(e.target.value)
-    }
-
-    const updateDoctorEmail = (e) => {
-        setDoctorEmail(e.target.value)
-    }
-
-    const handleFireBaseUploadDoctor = (e) => {
-        e.preventDefault();
-        console.log("start of upload");
-        if (imageDoctorAsFile === "") {
-            console.error("not an image, the image file is a " + typeof imageDoctorAsFile);
-        }
-        const uploadTask = storage
-            .ref("/doctors/" + imageDoctorAsFile.name)
-            .put(imageDoctorAsFile);
-        uploadTask.on(
-            "state_changed",
-            (snapShot) => {
-                console.log(snapShot);
-            },
-            (err) => {
-                console.log(err);
-            },
-            () => {
-                storage
-                    .ref("doctors")
-                    .child(imageDoctorAsFile.name)
-                    .getDownloadURL()
-                    .then((fireBaseUrl) => {
-                        firebase
-                            .firestore()
-                            .collection("doctor")
-                            .add({
-                                name: doctorName,
-                                doctorEmail: doctorEmail,
-                                avatar: fireBaseUrl
-                            }).then(() => setImageDoctorAsUrl(""));
-                    });
-            }
-        );
-    };
-
-    // pharmacist
-    const [pharmacistName, setPharmacistName] = useState('')
-    const [pharmacistEmail, setPharmacistEmail] = useState('')
-    const [imagePharmacistAsFile, setImagePharmacistAsFile] = useState("");
-    const [imagePharmacistAsUrl, setImagePharmacistAsUrl] = useState(allInputs);
-
-    const handlePharmacistImageAsFile = (e) => {
-        const image = e.target.files[0];
-        setImagePharmacistAsFile((imageFile) => image);
-    };
-
-    const updatePharmacistName = (e) => {
-        setPharmacistName(e.target.value)
-    }
-
-    const updatePharmacistEmail = (e) => {
-        setPharmacistEmail(e.target.value)
-    }
-
-    const handleFireBaseUploadpharmacist = (e) => {
-        e.preventDefault();
-        console.log("start of upload");
-        if (imagePharmacistAsFile === "") {
-            console.error("not an image, the image file is a " + typeof imagePharmacistAsFile);
-        }
-        const uploadTask = storage
-            .ref("/pharmacists/" + imagePharmacistAsFile.name)
-            .put(imagePharmacistAsFile);
-        uploadTask.on(
-            "state_changed",
-            (snapShot) => {
-                console.log(snapShot);
-            },
-            (err) => {
-                console.log(err);
-            },
-            () => {
-                storage
-                    .ref("pharmacists")
-                    .child(imagePharmacistAsFile.name)
-                    .getDownloadURL()
-                    .then((fireBaseUrl) => {
-                        firebase
-                            .firestore()
-                            .collection("pharmacist")
-                            .add({
-                                name: pharmacistName,
-                                pharmacistEmail: pharmacistEmail,
-                                avatar: fireBaseUrl
-                            }).then(() => setImagePharmacistAsUrl(""));
-                    });
-            }
-        );
-    };
-
     const styles = {
         button: {
             width: 150
@@ -263,18 +153,6 @@ function App() {
                 <input style={styles.file} type="file" onChange={handleMedicineImageAsFile} />
                 <input style={styles.text} type="text" name="barcode" placeholder="Barcode Value" onChange={updateBarcode} value={barcode} />
                 <button style={styles.button} onClick={handleFireBaseUploadMedicine}>Upload Medicine</button>
-            </form>
-            <form>
-                <input style={styles.text} type="text" name="doctorFullName" placeholder="Doctor Fullname" onChange={updateDoctorName} value={doctorName} />
-                <input style={styles.text} type="email" name="doctorEmail" placeholder="Doctor Email" onChange={updateDoctorEmail} value={doctorEmail} />
-                <input style={styles.file} type="file" onChange={handleDoctorImageAsFile} />
-                <button style={styles.button} onClick={handleFireBaseUploadDoctor}>Upload Doctor</button>
-            </form>
-            <form>
-                <input style={styles.text} type="text" name="pharmacistFullName" placeholder="Pharmacist Fullname" onChange={updatePharmacistName} value={pharmacistName} />
-                <input style={styles.text} type="email" name="pharmacistEmail" placeholder="Pharmacist Email" onChange={updatePharmacistEmail} value={pharmacistEmail} />
-                <input style={styles.file} type="file" onChange={handlePharmacistImageAsFile} />
-                <button style={styles.button} onClick={handleFireBaseUploadpharmacist}>Upload pharmacist</button>
             </form>
             <form>
                 <input style={styles.text} type="text" name="medicine" placeholder="Medicine name" onChange={updatePrescriptionName} value={prescriptionMedicineName} />

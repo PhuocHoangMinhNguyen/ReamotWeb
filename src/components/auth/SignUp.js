@@ -7,8 +7,7 @@ class SignUp extends Component {
     state = {
         email: '',
         password: '',
-        firstName: '',
-        lastName: '',
+        name: '',
     }
 
     handleChange = e => {
@@ -38,12 +37,8 @@ class SignUp extends Component {
                         <input type="password" id="password" onChange={this.handleChange} />
                     </div>
                     <div className="input-field">
-                        <label htmlFor="firstName">First Name</label>
-                        <input type="text" id="firstName" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="lastName">Last Name</label>
-                        <input type="text" id="lastName" onChange={this.handleChange} />
+                        <label htmlFor="name">Full Name</label>
+                        <input type="text" id="name" onChange={this.handleChange} />
                     </div>
                     <div className="input-field">
                         <button className=" btn pink lighten-1 z-depth-0">Sign Up</button>

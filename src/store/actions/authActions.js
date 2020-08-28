@@ -33,10 +33,9 @@ export const signUp = (newUser) => {
             newUser.password
         ).then((resp) => {
             return firestore.collection('doctor').doc(resp.user.uid).set({
-                // Modify here
-                //firstName: newUser.firstName,
-                //lastName: newUser.lastName,
-                //initials: newUser.firstName[0] + newUser.lastName[0]
+                name: newUser.name,
+                doctorEmail: newUser.email,
+                patientList: null
             })
         }).then(() => {
             dispatch({ type: 'SIGNUP_SUCCESS' })
