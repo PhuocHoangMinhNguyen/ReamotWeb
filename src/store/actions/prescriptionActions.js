@@ -1,4 +1,4 @@
-export const createPrecription = (prescription) => {
+export const createPrescription = (prescription) => {
     return (dispatch, getState, { getFirebase, getFirestore }) => {
         //make async call to database
         const firestore = getFirestore();
@@ -6,10 +6,10 @@ export const createPrecription = (prescription) => {
         const authorId = getState().firebase.auth.uid;
         firestore.collection('prescription').add({
             ...prescription,
-            authorFirstName: profile.firstName,
-            authorLastName: profile.lastName,
-            authorId: authorId,
-            createdAt: new Date()
+            //authorFirstName: profile.firstName,
+            //authorLastName: profile.lastName,
+            //authorId: authorId,
+            //createdAt: new Date()
         }).then(() => {
             dispatch({ type: 'CREATE_PRESCRIPTION', prescription });
         }).catch(err => {

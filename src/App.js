@@ -3,6 +3,8 @@ import { Route, Switch, BrowserRouter } from 'react-router-dom'
 import Navigation from './components/layout/Navigation'
 import SignIn from './components/auth/SignIn'
 import SignUp from './components/auth/SignUp'
+import CreateMedicine from './components/add/CreateMedicine'
+import CreatePrescription from './components/add/CreatePrescription'
 
 class App extends React.Component {
   render() {
@@ -11,7 +13,9 @@ class App extends React.Component {
         <div className="App">
           <Navigation />
           <Switch>
-            <Route exact path="/" component={SignIn} />
+            <Route exact path="/" component={CreatePrescription} />
+            <Route path="/medicine" component={CreateMedicine} />
+            <Route path="/signin" component={SignIn} />
             <Route path="/signup" component={SignUp} />
           </Switch>
         </div>

@@ -1,5 +1,6 @@
 import React, { Component } from 'react'
 import { connect } from 'react-redux'
+import { createMedicine } from '../../store/actions/medicineActions'
 import { Redirect } from 'react-router-dom'
 
 class CreateMedicine extends Component {
@@ -16,7 +17,7 @@ class CreateMedicine extends Component {
 
     handleSubmit = e => {
         e.preventDefault()
-        this.props.createProject(this.state)
+        this.props.createMedicine(this.state)
         this.props.history.push('/');
     }
 
@@ -26,7 +27,7 @@ class CreateMedicine extends Component {
         return (
             <div className="container">
                 <form onSubmit={this.handleSubmit} className="white">
-                    <h5 className="grey-text text-darken-3">Create New Project</h5>
+                    <h5 className="grey-text text-darken-3">Create New Medicine</h5>
                     <div className="input-field">
                         <label htmlFor="title">Title</label>
                         <input type="text" id="title" onChange={this.handleChange} />
@@ -54,7 +55,7 @@ const mapStateToProps = (state) => {
 
 const mapDispatchToProps = (dispatch) => {
     return {
-        createProject: (project) => dispatch(createProject(project))
+        createMedicine: (medicine) => dispatch(createMedicine(medicine))
     }
 }
 
