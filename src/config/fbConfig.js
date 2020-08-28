@@ -1,4 +1,6 @@
 import firebase from "firebase/app";
+import 'firebase/firestore'
+import 'firebase/auth'
 
 var firebaseConfig = {
   apiKey: "AIzaSyD2BW1LwTX6ZwZ_blIT4eHFTYgZ-OpAsqI",

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import firebase from "./firebase/firebase";
+import firebase from "./config/fbConfig";
 require("firebase/storage");
 require("firebase/firestore");
 
