@@ -24,7 +24,7 @@ export const signOut = () => {
     }
 }
 
-export const signUp = (newUser) => {
+export const doctorSignUp = (newUser) => {
     return (dispatch, getState, { getFirebase, getFirestore }) => {
         const firebase = getFirebase();
         const firestore = getFirestore();
@@ -35,6 +35,27 @@ export const signUp = (newUser) => {
             return firestore.collection('doctor').doc(resp.user.uid).set({
                 name: newUser.name,
                 doctorEmail: newUser.email,
+                patientList: null
+            })
+        }).then(() => {
+            dispatch({ type: 'SIGNUP_SUCCESS' })
+        }).catch(err => {
+            dispatch({ type: 'SIGNUP_ERROR', err })
+        })
+    }
+}
+
+export const pharmacistSignUp = (newUser) => {
+    return (dispatch, getState, { getFirebase, getFirestore }) => {
+        const firebase = getFirebase();
+        const firestore = getFirestore();
+        firebase.auth().createUserWithEmailAndPassword(
+            newUser.email,
+            newUser.password
+        ).then((resp) => {
+            return firestore.collection('pharmacist').doc(resp.user.uid).set({
+                name: newUser.name,
+                pharmacistEmail: newUser.email,
                 patientList: null
             })
         }).then(() => {

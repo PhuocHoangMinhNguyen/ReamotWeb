@@ -3,7 +3,7 @@ export const createPrescription = (prescription) => {
         //make async call to database
         const firestore = getFirestore();
         firestore.collection('prescription').add({
-            prescription,
+            ...prescription,
         }).then(() => {
             dispatch({ type: 'CREATE_PRESCRIPTION', prescription });
         }).catch(err => {
