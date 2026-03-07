@@ -67,7 +67,8 @@
       "minimatch": ">=3.1.4",
       "serialize-javascript": ">=7.0.3",
       "underscore": ">=1.13.8",
-      "postcss": ">=8.4.31"
+      "postcss": ">=8.4.31",
+    "webpack-dev-server": ">=5.2.1"
     }
   }
 }
