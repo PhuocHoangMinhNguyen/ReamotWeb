@@ -1,80 +1,168 @@
-import React, { Component } from 'react'
-import { connect } from 'react-redux'
-import { createPrescription } from '../../store/actions/prescriptionActions'
-import { Redirect } from 'react-router-dom'
+import React from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Navigate, Link } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { toast } from 'sonner'
+import { createPrescription } from '../../store/slices/prescriptionSlice'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { Select } from '../ui/select'
+import { Textarea } from '../ui/textarea'
+import { Loader2, ArrowLeft } from 'lucide-react'
 
-class CreatePrescription extends Component {
-    state = {
-        name: '',
-        patientEmail: '',
-        number: '',
-        times: '',
-        type: '',
-        note: '',
+const schema = z.object({
+  patientEmail: z.string().email('Invalid patient email'),
+  name: z.string().min(1, 'Medicine name is required'),
+  number: z.string().min(1, 'Dosage number is required'),
+  times: z.string().min(1, 'Dosage times is required'),
+  type: z.string().min(1, 'Medicine type is required'),
+  note: z.string().optional(),
+})
+
+const CreatePrescription = () => {
+  const dispatch = useDispatch()
+  const auth = useSelector((state) => state.firebase.auth)
+  const { loading } = useSelector((state) => state.prescription)
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(schema) })
+
+  if (!auth.uid) return <Navigate to="/signin" replace />
+
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(createPrescription(data)).unwrap()
+      toast.success('Prescription created successfully')
+      reset()
+    } catch (err) {
+      toast.error(err || 'Failed to create prescription')
     }
+  }
 
-    handleChange = e => {
-        this.setState({
-            [e.target.id]: e.target.value
-        })
-    }
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/prescriptions">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">New Prescription</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Create a prescription for a patient</p>
+        </div>
+      </div>
 
-    handleSubmit = e => {
-        e.preventDefault()
-        this.props.createPrescription(this.state)
-        this.props.history.push('/');
-    }
-
-    render() {
-        const { auth } = this.props;
-        if (!auth.uid) return <Redirect to='/signin' />
-        return (
-            <div className="container">
-                <form onSubmit={this.handleSubmit} className="white">
-                    <h5 className="grey-text text-darken-3">Create New Prescription</h5>
-                    <div className="input-field">
-                        <label htmlFor="patientEmail">Patient Email</label>
-                        <input type="email" id="patientEmail" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="name">Medicine Name</label>
-                        <input type="text" id="name" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="number">Number</label>
-                        <input type="text" id="number" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="times">Times</label>
-                        <input type="text" id="times" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="type">Type</label>
-                        <input type="text" id="type" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="note">Note</label>
-                        <input type="text" id="note" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <button className=" btn pink lighten-1 z-depth-0">Create</button>
-                    </div>
-                </form>
+      <Card className="max-w-2xl">
+        <CardHeader>
+          <CardTitle className="text-lg">Prescription Details</CardTitle>
+          <CardDescription>Fill in the prescription information below</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="patientEmail">Patient Email</Label>
+              <Input
+                id="patientEmail"
+                type="email"
+                placeholder="patient@example.com"
+                {...register('patientEmail')}
+              />
+              {errors.patientEmail && (
+                <p className="text-xs text-red-500">{errors.patientEmail.message}</p>
+              )}
             </div>
-        )
-    }
+
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Medicine Name</Label>
+              <Input
+                id="name"
+                type="text"
+                placeholder="e.g. Amoxicillin"
+                {...register('name')}
+              />
+              {errors.name && (
+                <p className="text-xs text-red-500">{errors.name.message}</p>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="number">Dosage (qty)</Label>
+                <Input
+                  id="number"
+                  type="text"
+                  placeholder="e.g. 1"
+                  {...register('number')}
+                />
+                {errors.number && (
+                  <p className="text-xs text-red-500">{errors.number.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="times">Times per day</Label>
+                <Input
+                  id="times"
+                  type="text"
+                  placeholder="e.g. 3"
+                  {...register('times')}
+                />
+                {errors.times && (
+                  <p className="text-xs text-red-500">{errors.times.message}</p>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="type">Medicine Type</Label>
+              <Select id="type" {...register('type')}>
+                <option value="">Select type…</option>
+                <option value="Tablet">Tablet</option>
+                <option value="Capsule">Capsule</option>
+                <option value="Liquid">Liquid</option>
+                <option value="Injection">Injection</option>
+                <option value="Cream">Cream</option>
+                <option value="Drops">Drops</option>
+                <option value="Other">Other</option>
+              </Select>
+              {errors.type && (
+                <p className="text-xs text-red-500">{errors.type.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="note">Note <span className="text-slate-400 font-normal">(optional)</span></Label>
+              <Textarea
+                id="note"
+                placeholder="Additional instructions or notes…"
+                rows={3}
+                {...register('note')}
+              />
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <Button type="submit" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {loading ? 'Creating…' : 'Create Prescription'}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => reset()}>
+                Clear
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
 }
 
-const mapStateToProps = (state) => {
-    return {
-        auth: state.firebase.auth
-    }
-}
-
-const mapDispatchToProps = (dispatch) => {
-    return {
-        createPrescription: (prescription) => dispatch(createPrescription(prescription))
-    }
-}
-
-export default connect(mapStateToProps, mapDispatchToProps)(CreatePrescription)
+export default CreatePrescription
