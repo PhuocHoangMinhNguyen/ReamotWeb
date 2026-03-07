@@ -1,67 +1,122 @@
-import React, { Component } from 'react'
-import { connect } from 'react-redux'
-import { createMedicine } from '../../store/actions/medicineActions'
-import { Redirect } from 'react-router-dom'
+import React from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Navigate, Link } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { toast } from 'sonner'
+import { createMedicine } from '../../store/slices/medicineSlice'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { Textarea } from '../ui/textarea'
+import { Loader2, ArrowLeft } from 'lucide-react'
 
-class CreateMedicine extends Component {
-    state = {
-        name: '',
-        description: '',
-        barcode: '',
+const schema = z.object({
+  name: z.string().min(1, 'Medicine name is required'),
+  description: z.string().min(1, 'Description is required'),
+  barcode: z.string().min(1, 'Barcode is required'),
+})
+
+const CreateMedicine = () => {
+  const dispatch = useDispatch()
+  const auth = useSelector((state) => state.firebase.auth)
+  const { loading } = useSelector((state) => state.medicine)
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(schema) })
+
+  if (!auth.uid) return <Navigate to="/signin" replace />
+
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(createMedicine(data)).unwrap()
+      toast.success('Medicine added to catalog')
+      reset()
+    } catch (err) {
+      toast.error(err || 'Failed to add medicine')
     }
+  }
 
-    handleChange = e => {
-        this.setState({
-            [e.target.id]: e.target.value
-        })
-    }
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3">
+        <Button asChild variant="ghost" size="icon">
+          <Link to="/medicines">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Add Medicine</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Add a new medicine to the catalog</p>
+        </div>
+      </div>
 
-    handleSubmit = e => {
-        e.preventDefault()
-        this.props.createMedicine(this.state)
-        this.props.history.push('/');
-    }
-
-    render() {
-        const { auth } = this.props;
-        if (!auth.uid) return <Redirect to='/signin' />
-        return (
-            <div className="container">
-                <form onSubmit={this.handleSubmit} className="white">
-                    <h5 className="grey-text text-darken-3">Create New Medicine</h5>
-                    <div className="input-field">
-                        <label htmlFor="name">Medicine Name</label>
-                        <input type="text" id="name" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="description">Description</label>
-                        <textarea id="description"
-                            className="materialize-textarea"
-                            onChange={this.handleChange}></textarea>
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="barcode">Barcode</label>
-                        <input type="text" id="barcode" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <button className=" btn pink lighten-1 z-depth-0">Create</button>
-                    </div>
-                </form>
+      <Card className="max-w-2xl">
+        <CardHeader>
+          <CardTitle className="text-lg">Medicine Details</CardTitle>
+          <CardDescription>Fill in the medicine information below</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="name">Medicine Name</Label>
+              <Input
+                id="name"
+                type="text"
+                placeholder="e.g. Paracetamol 500mg"
+                {...register('name')}
+              />
+              {errors.name && (
+                <p className="text-xs text-red-500">{errors.name.message}</p>
+              )}
             </div>
-        )
-    }
+
+            <div className="space-y-1.5">
+              <Label htmlFor="description">Description</Label>
+              <Textarea
+                id="description"
+                placeholder="Describe the medicine, its uses, side effects…"
+                rows={4}
+                {...register('description')}
+              />
+              {errors.description && (
+                <p className="text-xs text-red-500">{errors.description.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="barcode">Barcode</Label>
+              <Input
+                id="barcode"
+                type="text"
+                placeholder="e.g. 8901234567890"
+                {...register('barcode')}
+              />
+              {errors.barcode && (
+                <p className="text-xs text-red-500">{errors.barcode.message}</p>
+              )}
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <Button type="submit" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {loading ? 'Adding…' : 'Add Medicine'}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => reset()}>
+                Clear
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
 }
 
-const mapStateToProps = (state) => {
-    return {
-        auth: state.firebase.auth
-    }
-}
-
-const mapDispatchToProps = (dispatch) => {
-    return {
-        createMedicine: (medicine) => dispatch(createMedicine(medicine))
-    }
-}
-
-export default connect(mapStateToProps, mapDispatchToProps)(CreateMedicine)
+export default CreateMedicine

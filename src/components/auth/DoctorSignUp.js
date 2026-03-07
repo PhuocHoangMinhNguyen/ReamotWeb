@@ -1,68 +1,131 @@
-import React, { Component } from 'react'
-import { Redirect } from 'react-router-dom'
-import { connect } from 'react-redux'
-import { doctorSignUp } from '../../store/actions/authActions'
+import React from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Navigate, Link } from 'react-router-dom'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { toast } from 'sonner'
+import { doctorSignUp } from '../../store/slices/authSlice'
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../ui/card'
+import { Button } from '../ui/button'
+import { Input } from '../ui/input'
+import { Label } from '../ui/label'
+import { Stethoscope, Loader2 } from 'lucide-react'
 
-class DoctorSignUp extends Component {
-    state = {
-        email: '',
-        password: '',
-        name: '',
-    }
+const schema = z.object({
+  name: z.string().min(1, 'Full name is required'),
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+})
 
-    handleChange = e => {
-        this.setState({
-            [e.target.id]: e.target.value
-        })
-    }
+const DoctorSignUp = () => {
+  const dispatch = useDispatch()
+  const { loading, authError } = useSelector((state) => state.auth)
+  const { auth, initialized } = useSelector((state) => state.firebase)
 
-    handleSubmit = e => {
-        e.preventDefault()
-        this.props.signUp(this.state)
-    }
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({ resolver: zodResolver(schema) })
 
-    render() {
-        const { auth, authError } = this.props;
-        if (auth.uid) return <Redirect to='/' />
-        return (
-            <div className="container">
-                <form onSubmit={this.handleSubmit} className="white">
-                    <h5 className="grey-text text-darken-3">Doctor Sign Up</h5>
-                    <div className="input-field">
-                        <label htmlFor="email">Email</label>
-                        <input type="email" id="email" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="password">Password</label>
-                        <input type="password" id="password" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <label htmlFor="name">Full Name</label>
-                        <input type="text" id="name" onChange={this.handleChange} />
-                    </div>
-                    <div className="input-field">
-                        <button className=" btn pink lighten-1 z-depth-0">Sign Up</button>
-                        <div className="red-text center">
-                            {authError ? <p>{authError}</p> : null}
-                        </div>
-                    </div>
-                </form>
-            </div>
-        )
+  if (!initialized) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    )
+  }
+
+  if (auth.uid) return <Navigate to="/prescriptions" replace />
+
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(doctorSignUp(data)).unwrap()
+      toast.success('Account created successfully')
+    } catch (err) {
+      toast.error(err || 'Sign up failed')
     }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600">
+            <Stethoscope className="h-6 w-6 text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900">Reamot</h1>
+          <p className="text-sm text-slate-500 mt-1">Doctor Registration</p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Create Doctor Account</CardTitle>
+            <CardDescription>Register as a doctor to create prescriptions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Dr. John Smith"
+                  {...register('name')}
+                />
+                {errors.name && (
+                  <p className="text-xs text-red-500">{errors.name.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="doctor@hospital.com"
+                  {...register('email')}
+                />
+                {errors.email && (
+                  <p className="text-xs text-red-500">{errors.email.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  {...register('password')}
+                />
+                {errors.password && (
+                  <p className="text-xs text-red-500">{errors.password.message}</p>
+                )}
+              </div>
+
+              {authError && (
+                <p className="text-sm text-red-500">{authError}</p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {loading ? 'Creating account…' : 'Create Account'}
+              </Button>
+            </form>
+
+            <p className="mt-4 text-center text-sm text-slate-500">
+              Already have an account?{' '}
+              <Link to="/signin" className="text-blue-600 hover:underline font-medium">
+                Sign in
+              </Link>
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
 }
 
-const mapStateToProps = (state) => {
-    return {
-        auth: state.firebase.auth,
-        authError: state.auth.authError
-    }
-}
-
-const mapDispatchToProps = (dispatch) => {
-    return {
-        doctorSignUp: (newUser) => dispatch(doctorSignUp(newUser))
-    }
-}
-
-export default connect(mapStateToProps, mapDispatchToProps)(DoctorSignUp)
+export default DoctorSignUp
