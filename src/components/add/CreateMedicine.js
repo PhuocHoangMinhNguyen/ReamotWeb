@@ -1,6 +1,6 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Navigate, Link } from 'react-router-dom'
+import { Navigate, Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -21,7 +21,8 @@ const schema = z.object({
 
 const CreateMedicine = () => {
   const dispatch = useDispatch()
-  const auth = useSelector((state) => state.firebase.auth)
+  const navigate = useNavigate()
+  const { uid, role } = useSelector((state) => state.firebase.auth)
   const { loading } = useSelector((state) => state.medicine)
 
   const {
@@ -31,15 +32,16 @@ const CreateMedicine = () => {
     formState: { errors },
   } = useForm({ resolver: zodResolver(schema) })
 
-  if (!auth.uid) return <Navigate to="/signin" replace />
+  if (!uid) return <Navigate to="/signin" replace />
+  if (role === 'doctor') return <Navigate to="/prescriptions" replace />
 
   const onSubmit = async (data) => {
     try {
       await dispatch(createMedicine(data)).unwrap()
       toast.success('Medicine added to catalog')
-      reset()
+      navigate('/medicines')
     } catch (err) {
-      toast.error(err || 'Failed to add medicine')
+      toast.error(err?.message || 'Failed to add medicine')
     }
   }
 
@@ -70,10 +72,11 @@ const CreateMedicine = () => {
                 id="name"
                 type="text"
                 placeholder="e.g. Paracetamol 500mg"
+                aria-describedby={errors.name ? 'name-error' : undefined}
                 {...register('name')}
               />
               {errors.name && (
-                <p className="text-xs text-red-500">{errors.name.message}</p>
+                <p id="name-error" className="text-xs text-red-500">{errors.name.message}</p>
               )}
             </div>
 
@@ -83,10 +86,11 @@ const CreateMedicine = () => {
                 id="description"
                 placeholder="Describe the medicine, its uses, side effects…"
                 rows={4}
+                aria-describedby={errors.description ? 'description-error' : undefined}
                 {...register('description')}
               />
               {errors.description && (
-                <p className="text-xs text-red-500">{errors.description.message}</p>
+                <p id="description-error" className="text-xs text-red-500">{errors.description.message}</p>
               )}
             </div>
 
@@ -96,10 +100,11 @@ const CreateMedicine = () => {
                 id="barcode"
                 type="text"
                 placeholder="e.g. 8901234567890"
+                aria-describedby={errors.barcode ? 'barcode-error' : undefined}
                 {...register('barcode')}
               />
               {errors.barcode && (
-                <p className="text-xs text-red-500">{errors.barcode.message}</p>
+                <p id="barcode-error" className="text-xs text-red-500">{errors.barcode.message}</p>
               )}
             </div>
 

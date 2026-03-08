@@ -11,6 +11,7 @@ import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Label } from '../ui/label'
 import { Stethoscope, Loader2 } from 'lucide-react'
+import PageSpinner from '../ui/PageSpinner'
 
 const schema = z.object({
   email: z.string().email('Invalid email address'),
@@ -28,13 +29,7 @@ const SignIn = () => {
     formState: { errors },
   } = useForm({ resolver: zodResolver(schema) })
 
-  if (!initialized) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-      </div>
-    )
-  }
+  if (!initialized) return <PageSpinner />
 
   if (auth.uid) return <Navigate to="/prescriptions" replace />
 
@@ -43,7 +38,7 @@ const SignIn = () => {
       await dispatch(signIn(data)).unwrap()
       toast.success('Signed in successfully')
     } catch (err) {
-      toast.error(err || 'Sign in failed')
+      toast.error(err?.message || 'Sign in failed')
     }
   }
 
