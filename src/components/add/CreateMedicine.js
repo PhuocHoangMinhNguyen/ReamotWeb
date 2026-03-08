@@ -22,7 +22,7 @@ const schema = z.object({
 const CreateMedicine = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const { uid } = useSelector((state) => state.firebase.auth)
+  const { uid, role } = useSelector((state) => state.firebase.auth)
   const { loading } = useSelector((state) => state.medicine)
 
   const {
@@ -33,6 +33,7 @@ const CreateMedicine = () => {
   } = useForm({ resolver: zodResolver(schema) })
 
   if (!uid) return <Navigate to="/signin" replace />
+  if (role === 'doctor') return <Navigate to="/prescriptions" replace />
 
   const onSubmit = async (data) => {
     try {
