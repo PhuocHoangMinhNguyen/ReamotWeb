@@ -1,6 +1,6 @@
 import React from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Navigate, Link } from 'react-router-dom'
+import { Navigate, Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -17,14 +17,21 @@ import { Loader2, ArrowLeft } from 'lucide-react'
 const schema = z.object({
   patientEmail: z.string().email('Invalid patient email'),
   name: z.string().min(1, 'Medicine name is required'),
-  number: z.string().min(1, 'Dosage number is required'),
-  times: z.string().min(1, 'Dosage times is required'),
+  number: z.string()
+    .min(1, 'Dosage number is required')
+    .regex(/^[1-9]\d*$/, 'Must be a positive whole number')
+    .refine((v) => parseInt(v, 10) <= 99, 'Maximum dosage is 99'),
+  times: z.string()
+    .min(1, 'Dosage times is required')
+    .regex(/^[1-9]\d*$/, 'Must be a positive whole number')
+    .refine((v) => parseInt(v, 10) <= 12, 'Maximum is 12 times per day'),
   type: z.string().min(1, 'Medicine type is required'),
   note: z.string().optional(),
 })
 
 const CreatePrescription = () => {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const auth = useSelector((state) => state.firebase.auth)
   const { loading } = useSelector((state) => state.prescription)
 
@@ -36,14 +43,15 @@ const CreatePrescription = () => {
   } = useForm({ resolver: zodResolver(schema) })
 
   if (!auth.uid) return <Navigate to="/signin" replace />
+  if (auth.role && auth.role !== 'doctor') return <Navigate to="/prescriptions" replace />
 
   const onSubmit = async (data) => {
     try {
       await dispatch(createPrescription(data)).unwrap()
       toast.success('Prescription created successfully')
-      reset()
+      navigate('/prescriptions')
     } catch (err) {
-      toast.error(err || 'Failed to create prescription')
+      toast.error(err?.message || 'Failed to create prescription')
     }
   }
 
@@ -74,10 +82,11 @@ const CreatePrescription = () => {
                 id="patientEmail"
                 type="email"
                 placeholder="patient@example.com"
+                aria-describedby={errors.patientEmail ? 'patientEmail-error' : undefined}
                 {...register('patientEmail')}
               />
               {errors.patientEmail && (
-                <p className="text-xs text-red-500">{errors.patientEmail.message}</p>
+                <p id="patientEmail-error" className="text-xs text-red-500">{errors.patientEmail.message}</p>
               )}
             </div>
 
@@ -87,10 +96,11 @@ const CreatePrescription = () => {
                 id="name"
                 type="text"
                 placeholder="e.g. Amoxicillin"
+                aria-describedby={errors.name ? 'name-error' : undefined}
                 {...register('name')}
               />
               {errors.name && (
-                <p className="text-xs text-red-500">{errors.name.message}</p>
+                <p id="name-error" className="text-xs text-red-500">{errors.name.message}</p>
               )}
             </div>
 
@@ -101,10 +111,11 @@ const CreatePrescription = () => {
                   id="number"
                   type="text"
                   placeholder="e.g. 1"
+                  aria-describedby={errors.number ? 'number-error' : undefined}
                   {...register('number')}
                 />
                 {errors.number && (
-                  <p className="text-xs text-red-500">{errors.number.message}</p>
+                  <p id="number-error" className="text-xs text-red-500">{errors.number.message}</p>
                 )}
               </div>
 
@@ -114,17 +125,22 @@ const CreatePrescription = () => {
                   id="times"
                   type="text"
                   placeholder="e.g. 3"
+                  aria-describedby={errors.times ? 'times-error' : undefined}
                   {...register('times')}
                 />
                 {errors.times && (
-                  <p className="text-xs text-red-500">{errors.times.message}</p>
+                  <p id="times-error" className="text-xs text-red-500">{errors.times.message}</p>
                 )}
               </div>
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="type">Medicine Type</Label>
-              <Select id="type" {...register('type')}>
+              <Select
+                id="type"
+                aria-describedby={errors.type ? 'type-error' : undefined}
+                {...register('type')}
+              >
                 <option value="">Select type…</option>
                 <option value="Tablet">Tablet</option>
                 <option value="Capsule">Capsule</option>
@@ -135,7 +151,7 @@ const CreatePrescription = () => {
                 <option value="Other">Other</option>
               </Select>
               {errors.type && (
-                <p className="text-xs text-red-500">{errors.type.message}</p>
+                <p id="type-error" className="text-xs text-red-500">{errors.type.message}</p>
               )}
             </div>
 

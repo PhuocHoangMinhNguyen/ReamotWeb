@@ -2,7 +2,7 @@ import React from 'react'
 import { screen } from '@testing-library/react'
 import PrescriptionList from '../PrescriptionList'
 import { renderWithProviders } from '../../../test-utils/renderWithProviders'
-import { onSnapshot, collection, orderBy, query } from 'firebase/firestore'
+import { onSnapshot, collection, orderBy, query, limit } from 'firebase/firestore'
 
 jest.mock('../../../config/fbConfig')
 jest.mock('firebase/firestore', () => ({
@@ -10,11 +10,13 @@ jest.mock('firebase/firestore', () => ({
   onSnapshot: jest.fn(),
   orderBy: jest.fn(),
   query: jest.fn(),
+  limit: jest.fn(),
   addDoc: jest.fn(),
   serverTimestamp: jest.fn(),
   doc: jest.fn(),
   setDoc: jest.fn(),
 }))
+jest.mock('sonner', () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
 
 const baseState = {
   auth: { authError: null, loading: false },
@@ -62,6 +64,7 @@ describe('PrescriptionList component', () => {
     jest.clearAllMocks()
     collection.mockReturnValue('col')
     orderBy.mockReturnValue('orderByClause')
+    limit.mockReturnValue('limitClause')
     query.mockReturnValue('q')
   })
 
@@ -98,14 +101,14 @@ describe('PrescriptionList component', () => {
     expect(screen.getByText('Ibuprofen')).toBeInTheDocument()
   })
 
-  test('sets up onSnapshot with correct collection and ordering', () => {
+  test('sets up onSnapshot with correct collection, ordering, and error callback', () => {
     onSnapshot.mockImplementation(() => mockUnsubscribe)
     renderWithProviders(<PrescriptionList />, { preloadedState: baseState })
 
     expect(collection).toHaveBeenCalledWith({}, 'prescription')
     expect(orderBy).toHaveBeenCalledWith('createdAt', 'desc')
-    expect(query).toHaveBeenCalledWith('col', 'orderByClause')
-    expect(onSnapshot).toHaveBeenCalledWith('q', expect.any(Function))
+    expect(query).toHaveBeenCalledWith('col', 'orderByClause', 'limitClause')
+    expect(onSnapshot).toHaveBeenCalledWith('q', expect.any(Function), expect.any(Function))
   })
 
   test('calls unsubscribe on unmount', () => {
@@ -132,5 +135,37 @@ describe('PrescriptionList component', () => {
     renderWithProviders(<PrescriptionList />, { preloadedState: baseState })
 
     expect(screen.getByText('—')).toBeInTheDocument()
+  })
+
+  test('shows error message and calls toast.error when Firestore fails', () => {
+    const { toast } = require('sonner')
+    onSnapshot.mockImplementation((q, _onNext, onError) => {
+      onError(new Error('Permission denied'))
+      return mockUnsubscribe
+    })
+    renderWithProviders(<PrescriptionList />, { preloadedState: baseState })
+
+    expect(screen.getByText(/failed to load prescriptions/i)).toBeInTheDocument()
+    expect(toast.error).toHaveBeenCalledWith('Permission denied')
+  })
+
+  test('shows truncation notice when exactly 50 prescriptions are returned', () => {
+    const fiftyDocs = Array.from({ length: 50 }, (_, i) => ({
+      id: `rx-${i}`,
+      patientEmail: `p${i}@test.com`,
+      name: `Med ${i}`,
+      number: '1',
+      times: '1',
+      type: 'Tablet',
+      createdAt: { toDate: () => ({ toLocaleDateString: () => '1/1/2024' }) },
+      note: '',
+    }))
+    onSnapshot.mockImplementation((q, cb) => {
+      cb(makeDocs(fiftyDocs))
+      return mockUnsubscribe
+    })
+    renderWithProviders(<PrescriptionList />, { preloadedState: baseState })
+
+    expect(screen.getByText(/showing the 50 most recent/i)).toBeInTheDocument()
   })
 })

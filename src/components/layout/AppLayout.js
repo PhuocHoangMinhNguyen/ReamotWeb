@@ -1,24 +1,29 @@
 import React, { useState } from 'react'
-import { NavLink, useNavigate, Outlet } from 'react-router-dom'
+import { NavLink, useNavigate, useMatch, Outlet } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { ClipboardList, Pill, LogOut, Menu, X, Stethoscope } from 'lucide-react'
+import { toast } from 'sonner'
 import { signOut } from '../../store/slices/authSlice'
 import { cn } from '../../lib/utils'
 
-const NavItem = ({ to, icon: Icon, label }) => (
-  <NavLink
-    to={to}
-    className={({ isActive }) =>
-      cn(
-        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900',
-        isActive && 'bg-blue-50 text-blue-700 font-medium'
-      )
-    }
-  >
-    <Icon className="h-4 w-4 shrink-0" />
-    <span>{label}</span>
-  </NavLink>
-)
+const NavItem = ({ to, icon: Icon, label }) => {
+  const match = useMatch({ path: to, end: false })
+  return (
+    <NavLink
+      to={to}
+      aria-current={match ? 'page' : undefined}
+      className={({ isActive }) =>
+        cn(
+          'flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900',
+          isActive && 'bg-blue-50 text-blue-700 font-medium'
+        )
+      }
+    >
+      <Icon className="h-4 w-4 shrink-0" />
+      <span>{label}</span>
+    </NavLink>
+  )
+}
 
 const AppLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -27,8 +32,12 @@ const AppLayout = () => {
   const auth = useSelector((state) => state.firebase.auth)
 
   const handleSignOut = async () => {
-    await dispatch(signOut())
-    navigate('/signin')
+    try {
+      await dispatch(signOut()).unwrap()
+      navigate('/signin')
+    } catch (err) {
+      toast.error(err?.message || 'Sign out failed')
+    }
   }
 
   return (

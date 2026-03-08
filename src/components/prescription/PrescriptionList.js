@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { Link } from 'react-router-dom'
-import { collection, onSnapshot, orderBy, query } from 'firebase/firestore'
+import { collection, onSnapshot, orderBy, query, limit } from 'firebase/firestore'
 import { db } from '../../config/fbConfig'
 import { setPrescriptions } from '../../store/slices/prescriptionSlice'
 import { Card, CardContent } from '../ui/card'
@@ -10,23 +10,33 @@ import { Badge } from '../ui/badge'
 import { Skeleton } from '../ui/skeleton'
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../ui/table'
 import { Plus, ClipboardList } from 'lucide-react'
+import { toast } from 'sonner'
 
 const PrescriptionList = () => {
   const dispatch = useDispatch()
   const prescriptions = useSelector((state) => state.prescription.prescriptions)
   const [initialLoading, setInitialLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
 
   useEffect(() => {
-    const q = query(collection(db, 'prescription'), orderBy('createdAt', 'desc'))
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate?.()?.toLocaleDateString() ?? '',
-      }))
-      dispatch(setPrescriptions(data))
-      setInitialLoading(false)
-    })
+    const q = query(collection(db, 'prescription'), orderBy('createdAt', 'desc'), limit(50))
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const data = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+          createdAt: doc.data().createdAt?.toDate?.()?.toLocaleDateString() ?? '',
+        }))
+        dispatch(setPrescriptions(data))
+        setInitialLoading(false)
+      },
+      (err) => {
+        setInitialLoading(false)
+        setLoadError('Failed to load prescriptions')
+        toast.error(err?.message || 'Failed to load prescriptions')
+      }
+    )
     return () => unsubscribe()
   }, [dispatch])
 
@@ -47,7 +57,11 @@ const PrescriptionList = () => {
 
       <Card>
         <CardContent className="p-0">
-          {initialLoading ? (
+          {loadError ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <p className="text-red-500 font-medium">{loadError}</p>
+            </div>
+          ) : initialLoading ? (
             <div className="p-6 space-y-3">
               {[1, 2, 3].map((i) => (
                 <Skeleton key={i} className="h-12 w-full" />
@@ -63,6 +77,12 @@ const PrescriptionList = () => {
               </Button>
             </div>
           ) : (
+            <>
+            {prescriptions.length === 50 && (
+              <p className="px-6 py-2 text-xs text-slate-400 border-b border-slate-100">
+                Showing the 50 most recent prescriptions
+              </p>
+            )}
             <Table>
               <TableHeader>
                 <TableRow>
@@ -95,6 +115,7 @@ const PrescriptionList = () => {
                 ))}
               </TableBody>
             </Table>
+            </>
           )}
         </CardContent>
       </Card>
