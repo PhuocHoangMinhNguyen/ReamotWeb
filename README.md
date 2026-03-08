@@ -2,6 +2,8 @@
 
 A React web app for prescription and medicine management, targeting two user roles: **Doctor** and **Pharmacist**.
 
+**Live app**: https://reamot-rn.web.app
+
 ## Tech Stack
 
 - React 19 + React Router v7 (functional components, hooks)

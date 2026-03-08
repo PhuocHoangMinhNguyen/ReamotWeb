@@ -27,6 +27,8 @@ pnpm build
 
 **Reamot** is a React web app for prescription and medicine management, targeting two user roles: **Doctor** and **Pharmacist**.
 
+**Live app**: https://reamot-rn.web.app (Firebase Hosting)
+
 ### Tech Stack
 - React 19 (functional components, hooks) + React Router v7
 - Redux Toolkit (`configureStore`, `createSlice`, `createAsyncThunk`)
